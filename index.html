@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Carnet</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Carnet">
+<meta name="theme-color" content="#0b4a4f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;background:#0b4a4f;color:#fff;font:18px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;display:grid;justify-items:center;align-content:center;padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 24px)}
+main{width:100%;max-width:440px}header{text-align:center;margin-bottom:22px}header img{width:88px;height:88px;border-radius:20px;display:block;margin:0 auto 14px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+h1{font-size:30px;line-height:1.15;margin:0 0 6px;text-wrap:balance}header p{margin:0;color:#cfe6e4;text-wrap:balance}
+.fiche{background:#fff;color:#111114;border-radius:24px;padding:20px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:18px}li{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center}li>span:first-child{width:44px;height:44px;border-radius:12px;background:#e3f1ef;color:#0b6b69;display:grid;place-items:center}li svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}li small{display:block;color:#5f5f66;font-size:15px}
+label{font-weight:700;display:block;margin-bottom:8px}input{width:100%;height:58px;border-radius:16px;border:2px solid #8a8a92;background:#fff;color:#111114;font:inherit;font-size:19px;padding:0 16px}input:focus{outline:3px solid #0b6b69;outline-offset:1px;border-color:#0b6b69}
+button{font:inherit;border:0;cursor:pointer}.gros{width:100%;min-height:60px;margin-top:14px;border-radius:30px;background:#0b6b69;color:#fff;font-weight:700;font-size:19px}.gros:disabled{opacity:.55}
+.lien{display:block;width:100%;margin-top:14px;min-height:48px;background:none;color:#fff;text-decoration:underline;text-underline-offset:3px}
+#dit{margin:14px 0 0;min-height:26px}#dit.non{color:#b3121f;font-weight:600}.jauge{height:8px;border-radius:4px;background:#e2e2e7;overflow:hidden;margin-top:10px}.jauge i{display:block;height:100%;width:0;background:#0b6b69;transition:width .2s}
+</style>
+</head>
+<body>
+<main>
+  <header><img src="icone-180.png" alt=""><h1 id="titre">Carnet de voyage</h1><p id="sous">Une phrase secrète, une seule fois.</p></header>
+  <section class="fiche" id="poser" hidden>
+    <ol>
+      <li><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></span><span><b>Touchez Partager</b><small>S'il n'est pas visible, touchez d'abord ••• à côté de l'adresse.</small></span></li>
+      <li><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span><span><b>Sur l'écran d'accueil</b><small>Descendez dans la liste pour le trouver. Puis touchez Ajouter.</small></span></li>
+      <li><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></span><span><b>Ouvrez l'icône Carnet</b><small>Restez en Wi-Fi pour ce premier lancement.</small></span></li>
+    </ol>
+  </section>
+  <form class="fiche" id="ouvrir" hidden>
+    <label for="phrase">Phrase secrète</label>
+    <input id="phrase" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" placeholder="Les cinq mots">
+    <button class="gros" id="go">Ouvrir le carnet</button>
+    <div class="jauge" id="jauge" hidden><i></i></div>
+    <p id="dit" role="status"></p>
+  </form>
+  <button type="button" class="lien" id="sans" hidden>Ouvrir ici sans installer</button>
+</main>
+<script src="coffre.js"></script>
+<script>
+const $ = id => document.getElementById(id), iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+const installee = navigator.standalone || matchMedia("(display-mode:standalone)").matches;
+const montre = poser => { $("poser").hidden = $("sans").hidden = !poser; $("ouvrir").hidden = poser; $("titre").textContent = poser ? "Installer le carnet" : "Carnet de voyage"; $("sous").textContent = poser ? "Trois gestes, dans Safari." : "Une phrase secrète, une seule fois."; };
+montre(iphone && !installee); $("sans").onclick = () => { montre(false); $("phrase").focus(); };
+const dit = (t, non) => { $("dit").textContent = t; $("dit").className = non ? "non" : ""; };
+const service = "serviceWorker" in navigator && window.caches ? navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready) : Promise.reject(Error("service")); service.catch(() => {});
+$("ouvrir").onsubmit = async e => {
+  e.preventDefault(); if (!$("phrase").value.trim()) return $("phrase").focus();
+  $("go").disabled = true; dit("Vérification…");
+  try {
+    await service; await Coffre.installer($("phrase").value, x => { $("jauge").hidden = false; $("jauge").firstChild.style.width = x * 100 + "%"; dit(`Rangement dans le téléphone : ${Math.round(x * 100)} %`); });
+    dit("C'est prêt."); location.reload();
+  } catch (x) {
+    $("go").disabled = false; $("jauge").hidden = true;
+    dit(x.message === "phrase" ? "Ce n'est pas la bonne phrase. Vérifiez les cinq mots." : x.message === "service" || x.name === "SecurityError" ? "Ce navigateur ne peut pas ranger le carnet. Ouvrez la page dans Safari, hors navigation privée." : x.name === "QuotaExceededError" ? "Le téléphone manque de place. Libérez de l'espace, puis réessayez." : "Le chargement s'est arrêté. Vérifiez le Wi-Fi, puis réessayez.", true);
+  }
+};
+</script>
+</body>
+</html>
